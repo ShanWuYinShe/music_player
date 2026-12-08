@@ -28,7 +28,8 @@
 - hvigor/ohpm/node 均用 DevEco 内置：`/Applications/DevEco-Studio.app/Contents/tools/...`
 - hvigorw 打包需 `JAVA_HOME=/Applications/DevEco-Studio.app/Contents/jbr/Contents/Home`（仅 hvigor 命令需要）且 `DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk`（本机 26.0.0）
 - **模拟器（仅在无合格真机时）** CLI：`/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator -list|-start <name>|-stop <name>`
-- **模拟器数据目录在 `~/.Huawei/Emulator/deployed/`**：已由 DSH sandbox-extra-roots 放行（验证方式：实测；受限沙盒内 `-start` 约 10s 就绪、`hdc list targets` 出现 `127.0.0.1:5555`、qcow2 正常写入）；启动后设备为 `127.0.0.1:5555`；`-stop` 可能 hang，直接 `pkill -9 -f Emulator` 清场
+- **执行端边界**：HarmonyOS 模拟器/hdc 均在本机 macOS（Windows 端 DevEco 待登录/镜像，macOS 是当前可用兜底，见用户级 skill `local-environment` 的 `win-harmony`）；Android 侧模拟器默认 Windows 原生 AVD（`win-adb`，见 skill `android-emulator-debug`），与本工程的 HAP 调试无关。
+- **模拟器数据目录在 `~/.Huawei/Emulator/deployed/`**：已由 DSH sandbox-extra-roots 放行。复核：`Emulator -start <name>` 后 `hdc list targets -v` 出现 `127.0.0.1:5555` 且状态 `Connected`，并且 `test -w ~/.Huawei/Emulator/deployed/<name>/userdata.img.qcow2` 为真（qcow2 可写）；启动后设备为 `127.0.0.1:5555`；`-stop` 可能 hang，直接 `pkill -9 -f Emulator` 清场
 - hdc：`/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc`
 - **模拟器场景**：可安装未签名 HAP，但运行时页面白屏；已配置 DevEco 自动签名（build-profile.json5 的 signingConfigs，密码为本机加密串，仅本机可用），命令行构建自动产出 `entry-default-signed.hap`
 - **一键签名构建安装**：`tools/auto_sign.sh`（仓库根下）——校验签名材料存在/有效期/设备绑定后，命令行构建 signed HAP，`install` 参数再安装+启动到已连接设备；签名材料（`~/.ohos/config/default_music_app_*.p12/.cer/.p7b`）由 DevEco 自动签名生成、有效期一年，材料有效期内全程无需打开 IDE；材料缺失/过期/新设备未绑定时脚本会打印指引，只需去 IDE 点一次「Automatically generate signature」重新生成；签名材料是否存在以 `tools/auto_sign.sh` 的校验结果为准

@@ -7,17 +7,19 @@ description: music_server 本地曲库约定：文件名解析约定、曲目来
 
 ## 本地命令
 
-在仓库根（music_player/）执行；`-C music_server` 已指定工作目录：
+在仓库根（music_player/）执行；`-C music_server` 已指定工作目录。本地只跑秒级静态检查；
+单元测试（含 `-race`）由 CI 执行（见 `.github/workflows/ci.yml`），本地不跑全量。
 
 ```bash
 go build -C music_server -o /dev/null .   # 编译检查
 go vet -C music_server ./...               # 静态检查
 gofmt -l music_server/                     # 格式化检查
-go test -C music_server ./...              # 单元测试
 # 运维自检:扫描曲库并打印解析结果(验证文件名约定);需先给 LIBRARY_DIR
 # (默认 /data/library 是容器内路径,本机跑要指向真实曲库目录)
 LIBRARY_DIR=/tmp/music-library go run -C music_server . -library-review
 ```
+
+需要本地复现测试失败时只跑单个用例：`go test -C music_server -run <TestName> ./...`（不跑全量）。
 
 ## 文件名约定（本地曲库）
 

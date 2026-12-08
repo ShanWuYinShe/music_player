@@ -17,6 +17,7 @@ description: music_app 真机/模拟器调试的项目专属部分：设备选�
 - 数据安全：不擅自卸载/清数据/改系统设置；用户日常机涉及这些操作前先征得同意。
 - 选中后所有 hdc 命令固定加 `-t <ConnectKey>`（全局选项放在子命令前，如 `hdc -t <ConnectKey> shell ...`）；走查记录与 PR 证据写明型号（`hdc -t <ConnectKey> shell param get const.product.model` 现查，不靠外观猜）+ 系统版本（`param get const.product.software.version`）+ serial/target（模拟器写实例名与 `127.0.0.1:5555`）。
 - `tools/auto_sign.sh install` 不接收 `-t`，按「当前连接的设备」安装；同时连着多台设备（如真机 + 模拟器）时先断开其余设备再跑。
+- **执行端边界**：HarmonyOS 模拟器/hdc 仍在本机 macOS（Windows 端 DevEco 待登录/镜像，macOS 是当前可用兜底，见用户级 skill `local-environment` 的 `win-harmony`）；Android 侧模拟器默认 Windows 原生 AVD（`win-adb`，见 skill `android-emulator-debug`），与本工程的 HAP 调试无关。
 
 无合格真机 → 用模拟器，并把原因（未连接/未授权/版本不符/签名未绑定/形态不符/需隔离数据）写进走查记录；模拟器专属结论（坐标、性能、无麦等）不得当成真机结论。
 
