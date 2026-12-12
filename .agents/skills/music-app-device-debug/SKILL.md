@@ -80,7 +80,7 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 ## worktree 内构建
 
 **worktree 无 `oh_modules`/`.hvigor`（均被 gitignore），先 `ohpm install`。**
-`~/.hvigor`、`~/.ohpm` 已由 DSH sandbox-extra-roots 放行，沙盒内直接构建即可；
+`~/.hvigor`、`~/.ohpm` 在 DSH 沙盒下已由 sandbox-extra-roots 放行（其他 harness 按其自身沙盒配置放行），沙盒内直接构建即可；
 未配插件的机器才需 `HVIGOR_USER_HOME` 重定向，**并把该目录指向
 `.workwork/`（workspace 中间产物区），不要指向 worktree 自身目录**：
 
