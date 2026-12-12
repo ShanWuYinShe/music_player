@@ -33,7 +33,7 @@ description: music_app 真机/模拟器调试的项目专属部分：设备选�
 ## 本项目验证命令
 
 - **存活**：`hdc shell "pidof com.lsyb.musicplayer; bm dump -n com.lsyb.musicplayer" | head`
-- **UI**：`hdc shell uitest dumpLayout` 取布局树（应用 root 在 `children[0]`，`children` 为空 = 白屏未渲染）；`hdc shell uinput -T -c <x> <y>` 点击；截图后 read_image 查看
+- **UI**：`hdc shell uitest dumpLayout` 取布局树（应用 root 在 `children[0]`，`children` 为空 = 白屏未渲染）；`hdc shell uinput -T -c <x> <y>` 点击；截图后查看
 
 ## 本项目的构建注意事项
 
