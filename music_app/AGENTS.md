@@ -26,7 +26,7 @@
 
 - **设备优先级：真机优先**——先 `hdc list targets -v` 枚举，状态 `Connected` 且 ConnectKey 非 `127.0.0.1:*` 的真机满足「设备 API（`param get const.ohos.apiversion` 现查）≥ `6.0.0(20)` + 调试签名 profile 覆盖该设备 UDID + 形态/能力匹配本次验证目标」四项时用真机；没有合格真机才用模拟器，并把原因写进走查记录。完整判定见用户级 skill `harmony-device-debug`，本项目判据与命令见 skill `music-app-device-debug`「设备选择」；选中设备后所有 hdc 命令加 `-t <ConnectKey>`。
 - hvigor/ohpm/node 均用 DevEco 内置：`/Applications/DevEco-Studio.app/Contents/tools/...`
-- hvigorw 打包需 `JAVA_HOME=/Applications/DevEco-Studio.app/Contents/jbr/Contents/Home`（仅 hvigor 命令需要）且 `DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk`（本机 26.0.0）
+- hvigorw 打包需 `JAVA_HOME=/Applications/DevEco-Studio.app/Contents/jbr/Contents/Home`（仅 hvigor 命令需要）且 `DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk`（DevEco 版本以本机安装现查）
 - **模拟器（仅在无合格真机时）** CLI：`/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator -list|-start <name>|-stop <name>`
 - **执行端边界**：HarmonyOS 模拟器/hdc 均在本机 macOS（Windows 端 DevEco 待登录/镜像，macOS 是当前可用兜底，见用户级 skill `local-environment` 的 `win-harmony`）；Android 侧模拟器默认 Windows 原生 AVD（`win-adb`，见 skill `android-emulator-debug`），与本工程的 HAP 调试无关。
 - **模拟器数据目录在 `~/.Huawei/Emulator/deployed/`**：在 DSH 沙盒下已由 sandbox-extra-roots 放行（其他 harness 按其自身沙盒配置放行）。复核：`Emulator -start <name>` 后 `hdc list targets -v` 出现 `127.0.0.1:5555` 且状态 `Connected`，并且 `test -w ~/.Huawei/Emulator/deployed/<name>/userdata.img.qcow2` 为真（qcow2 可写）；启动后设备为 `127.0.0.1:5555`；`-stop` 可能 hang，直接 `pkill -9 -f Emulator` 清场
