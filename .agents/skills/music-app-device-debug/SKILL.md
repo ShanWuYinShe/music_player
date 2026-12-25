@@ -79,27 +79,11 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 
 ## worktree 内构建
 
-**worktree 无 `oh_modules`/`.hvigor`（均被 gitignore），先 `ohpm install`。**
-`~/.hvigor`、`~/.ohpm` 按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`），沙盒内直接构建即可；
-未配插件的机器才需 `HVIGOR_USER_HOME` 重定向，**并把该目录指向
-`.workwork/`（workspace 中间产物区），不要指向 worktree 自身目录**：
-
-```bash
-export HVIGOR_USER_HOME=/path/to/repo/.workwork/hvigor-home
-mkdir -p "$HVIGOR_USER_HOME"
-cp -R ~/.hvigor/wrapper "$HVIGOR_USER_HOME"/   # 避免 pnpm 重新拉引擎
-```
-
-**坑**：把 `HVIGOR_USER_HOME` 设成 `worktree 内的目录`（如 `$PWD/.hvigor-home`）时，
-hvigor 会**把工程级 `music_app/hvigor/hvigor-config.json5` 整个移进该 HOME**，
-导致该入库文件从磁盘消失。症状极具误导性：
+**worktree 无 `oh_modules`（被 gitignore），先 `ohpm install`。**
+`~/.hvigor`、`~/.ohpm` 由当前 harness 的目录放行配置提供写权限；不要用 `HVIGOR_USER_HOME` 重定向到 worktree 或 `.workwork/`。把该变量设成工程目录时，hvigor 会把入库的 `music_app/hvigor/hvigor-config.json5` 移进该 HOME，造成文件从磁盘消失：
 
 ```
 Error Message: Hvigor config file .../music_app/hvigor/hvigor-config.json5 does not exist.
 ```
 
-而 `git status` **干干净净**——文件明明在 git 树里，却不在磁盘上，容易误判为
-git 损坏而去查 `git fsck`/重新 clone。**解法：`git checkout HEAD --
-music_app/hvigor/hvigor-config.json5` 恢复，并把 `HVIGOR_USER_HOME` 改到
-`.workwork/`**（`.workwork/` 已被 gitignore、按工作树隔离，既是中间产物该待的
-地方，也不会被误删入库文件）。
+此时 `git status` 可能仍然干净，容易误判为 Git 损坏而运行无关检查。先用 `git restore` 恢复入库文件，再修正 `HVIGOR_USER_HOME`；长期方案始终是通过 harness 的目录写权限配置，不维护第二套缓存路径。
