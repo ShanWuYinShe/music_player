@@ -28,7 +28,7 @@
 - hvigor/ohpm/node 均用 DevEco 内置：`/Applications/DevEco-Studio.app/Contents/tools/...`
 - hvigorw 打包需 `JAVA_HOME=/Applications/DevEco-Studio.app/Contents/jbr/Contents/Home`（仅 hvigor 命令需要）且 `DEVECO_SDK_HOME=/Applications/DevEco-Studio.app/Contents/sdk`（DevEco 版本以本机安装现查）
 - **模拟器（仅在无合格真机时）** CLI：`/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator -list|-start <name>|-stop <name>`
-- **执行端边界**：HarmonyOS 模拟器/hdc 均在本机 macOS（Windows 端 DevEco 待登录/镜像，macOS 是当前可用兜底，见用户级 skill `local-environment` 的 `win-harmony`）；Android 侧模拟器默认 Windows 原生 AVD（`win-adb`，见 skill `android-emulator-debug`），与本工程的 HAP 调试无关。
+- **执行端边界**：HarmonyOS 模拟器/hdc 的可用端按当前机器状态现查：Windows 端用 `WIN_HOST=<Windows SSH 别名> win-harmony status`，macOS 端用 `Emulator -list`；不把某次登录或镜像状态写死。Android 侧模拟器默认 Windows 原生 AVD（`win-adb`，见 skill `android-emulator-debug`），与本工程的 HAP 调试无关。
 - **模拟器数据目录在 `~/.Huawei/Emulator/deployed/`**：按当前 harness 的沙盒目录放行配置处理（DSH 的放行清单见 `sandbox-adaptation`）。复核：`Emulator -start <name>` 后 `hdc list targets -v` 出现 `127.0.0.1:5555` 且状态 `Connected`，并且 `test -w ~/.Huawei/Emulator/deployed/<name>/userdata.img.qcow2` 为真（qcow2 可写）；启动后设备为 `127.0.0.1:5555`；`-stop` 可能 hang，直接 `pkill -9 -f Emulator` 清场
 - hdc：`/Applications/DevEco-Studio.app/Contents/sdk/default/openharmony/toolchains/hdc`
 - **模拟器场景**：可安装未签名 HAP，但运行时页面白屏；已配置 DevEco 自动签名（build-profile.json5 的 signingConfigs，密码为本机加密串，仅本机可用），命令行构建自动产出 `entry-default-signed.hap`
