@@ -1,11 +1,11 @@
 ---
 name: music-app-device-debug
-description: music_app 真机/模拟器调试的项目专属部分：设备选择（真机优先，无合格真机才用模拟器；真机需签名 profile 覆盖 UDID）、包名与入口、一键签名构建安装脚本 tools/auto_sign.sh 的用法与前提、安装后存活与界面验证命令、沙盒缓存重定向。触发：把 music_app 装到真机或模拟器；判断该用真机还是模拟器；auto_sign.sh 失败或签名材料/证书过期/设备未绑定；安装后启动白屏或进程不在；用 hdc 验证 music_app 界面。
+description: music_app 真机/模拟器调试的项目专属部分：设备选择（真机优先，无合格真机才用模拟器；真机需签名 profile 覆盖 UDID）、包名与入口、一键签名构建安装脚本 tools/auto_sign.sh 的用法与前提、安装后存活与界面验证命令、构建目录放行。触发：把 music_app 装到真机或模拟器；判断该用真机还是模拟器；auto_sign.sh 失败或签名材料/证书过期/设备未绑定；安装后启动白屏或进程不在；用 hdc 验证 music_app 界面。
 ---
 
 # music_app 设备调试（项目专属部分，真机优先）
 
-**hdc 通用流程（设备自动发现、无线调试连接、tconn 陷阱与僵尸连接清场、uitest 布局与截图验证、沙盒缓存重定向）见用户级 skill `harmony-device-debug`，本文件不复述。**
+**hdc 通用流程（设备自动发现、无线调试连接、tconn 陷阱与僵尸连接清场、uitest 布局与截图验证、沙盒目录放行）见用户级 skill `harmony-device-debug`，本文件不复述。**
 
 ## 设备选择（真机优先）
 
@@ -17,7 +17,7 @@ description: music_app 真机/模拟器调试的项目专属部分：设备选�
 - 数据安全：不擅自卸载/清数据/改系统设置；用户日常机涉及这些操作前先征得同意。
 - 选中后所有 hdc 命令固定加 `-t <ConnectKey>`（全局选项放在子命令前，如 `hdc -t <ConnectKey> shell ...`）；走查记录与 PR 证据写明型号（`hdc -t <ConnectKey> shell param get const.product.model` 现查，不靠外观猜）+ 系统版本（`param get const.product.software.version`）+ serial/target（模拟器写实例名与 `127.0.0.1:5555`）。
 - `tools/auto_sign.sh install` 不接收 `-t`，按「当前连接的设备」安装；同时连着多台设备（如真机 + 模拟器）时先断开其余设备再跑。
-- **执行端边界**：HarmonyOS 模拟器/hdc 仍在本机 macOS（Windows 端 DevEco 待登录/镜像，macOS 是当前可用兜底，见用户级 skill `local-environment` 的 `win-harmony`）；Android 侧模拟器默认 Windows 原生 AVD（`win-adb`，见 skill `android-emulator-debug`），与本工程的 HAP 调试无关。
+- **执行端边界**：HarmonyOS 模拟器/hdc 按现场状态选择：Windows 用 `win-harmony status`（默认 SSH 别名 `windows`），macOS 用 `/Applications/DevEco-Studio.app/Contents/tools/emulator/Emulator -list`；Android 侧模拟器默认 Windows 原生 AVD（`win-adb`，见 skill `android-emulator-debug`），与本工程的 HAP 调试无关。
 
 无合格真机 → 用模拟器，并把原因（未连接/未授权/版本不符/签名未绑定/形态不符/需隔离数据）写进走查记录；模拟器专属结论（坐标、性能、无麦等）不得当成真机结论。
 
@@ -86,4 +86,4 @@ export PATH="/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
 Error Message: Hvigor config file .../music_app/hvigor/hvigor-config.json5 does not exist.
 ```
 
-此时 `git status` 可能仍然干净，容易误判为 Git 损坏而运行无关检查。先用 `git restore` 恢复入库文件，再修正 `HVIGOR_USER_HOME`；长期方案始终是通过 harness 的目录写权限配置，不维护第二套缓存路径。
+此时 `git status` 可能仍然干净，容易误判为 Git 损坏而运行无关检查。先用 `git restore` 恢复入库文件，并移除把 `HVIGOR_USER_HOME` 指向工程目录的覆盖；构建缓存的写权限始终通过 harness 的目录放行配置解决，不维护第二套缓存路径。
