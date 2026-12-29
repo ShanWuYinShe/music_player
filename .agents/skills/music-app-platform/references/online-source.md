@@ -1,6 +1,6 @@
 # music_app 在线源与缓存
 
-> 本文是 skill `music-app-platform-ui` 的细节补充。在线源的摘要与触发条件在 SKILL.md；改在线源、缓存、收藏融合或播放失败处理时读本文。
+> 本文是 skill `music-app-platform` 的细节补充。在线源的摘要与触发条件在 SKILL.md；改在线源、缓存、收藏融合或播放失败处理时读本文。
 
 ## 在线源接口
 
