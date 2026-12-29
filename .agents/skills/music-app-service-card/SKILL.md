@@ -1,6 +1,6 @@
 ---
 name: music-app-service-card
-description: music_app 桌面服务卡片与趣味特性：2x2/2x4 卡片架构（FormAbility 与主 UIAbility 靠 filesDir JSON 交接）、进度双驱动推送与墙钟锚点、卡片按钮控制通道（message+CommonEvent）、卡片配色限制、麦克风律动、分享歌曲卡片图。触发：改 form/ 下卡片页面或 FormAbility；卡片进度不刷新/按钮无响应；卡片配色或 form_config.json schema；麦克风律动与 FFT；分享卡片截图。
+description: music_app 桌面服务卡片与趣味特性：2x2/2x4 卡片架构（FormAbility 与主 UIAbility 靠 filesDir JSON 交接）、进度双驱动推送与墙钟锚点、卡片按钮控制通道（message+CommonEvent）、form_config.json schema、麦克风律动、分享歌曲卡片图。触发：改 form/ 下卡片页面或 FormAbility；卡片进度不刷新/按钮无响应；form_config.json schema；麦克风律动与 FFT；分享卡片截图。
 ---
 
 # music_app 桌面服务卡片与趣味特性
@@ -40,9 +40,7 @@ description: music_app 桌面服务卡片与趣味特性：2x2/2x4 卡片架构�
   无效（FormExtensionContext 无 startAbility 无法拉起，点卡片空白 router 进
   应用即恢复），已知限制。EntryAbility 的 `handleCardAction`
   （want.parameters.method）保留：兜底冷启动带参拉起。
-- 卡片内**无法引用应用主题资源**（`$r('app.color.*')` 不可用），配色写死对齐
-  `dark/element/color.json` 的 viz token；控制图标用自带 SVG（`ic_card_*.svg`），
-  勿用 `sys.media.*` 图标名（无法在本机 id_defined.json 核实存在性）。
+- 卡片内不能引用 `$r('app.color.*')` 等应用主题资源；可用资源以当前工程与 SDK 为准。
 - form_config.json schema 坑：`isDefault` 必填、`uiSyntax: "arkts"` 必填、
   window 字段名是 `autoDesignWidth`（非 autoDesignWidthScale）。
 
@@ -61,23 +59,14 @@ FormComponent 节点树仍在（`uitest dumpLayout` 能看到完整的标题/按
 - **限制**：App 升级后已添加的卡片会白块，需手动移除重加；根治需在应用更新后
   主动触发卡片刷新（formProvider.updateForm 或 requestForm），当前未实现。
 
-## 实机验证方法与结论
+## 实机验证
 
-实测环境：以 `hdc list targets -v` 的目标为准；分辨率/密度/坐标随实例变化，点击坐标与热区结论须在目标设备重新标定。
-
-- **按钮热区**：`hdc shell hilog -r` 清缓冲 → `uinput -T -c x y` 点按钮 →
-  `hilog -x | grep "card action published"`，FormAbility 会记录每个动作。
-  判据：2x2 卡片的 `responseRegion` 把 26vp 图标命中区扩到 40vp（四周各外扩 7vp），
-  命中区内点击触发对应动作、命中区外不触发（负对照）；px 坐标按实例密度
-  换算后重新标定。
-- **点击坐标**：从 `uitest dumpLayout` 的 bounds 取中心即可，与 uinput 坐标
-  系一致；密度用 `uitest dumpLayout` 的屏幕像素宽反推，换实例需重算。
-- **accessibilityText 无法经 dumpLayout 验证**：该工具不导出此属性（应用内
-  已有的 a11y 按钮同样不显示），AccessibilityManagerService 也无元素级树
-  （无屏幕朗读客户端时）。完整验证需开启屏幕朗读后实测。
-- **模拟器冷启动后应用会被回收**（未播放、无长驻任务时），但卡片按钮的
-  message 动作仍可独立触发 FormExtensionAbility，不影响热区验证。
-- 模拟器启动需放开权限的会话（`~/.Huawei/Emulator` 写入）；启动后设备地址用 `hdc list targets -v` 现查。
+- 以 `hdc list targets -v` 的目标为准；`hdc shell hilog -r` 清缓冲 → `uinput -T -c x y` 点击卡片按钮 →
+  `hilog -x | grep "card action published"`。FormAbility 会记录每个动作，据此验证控制通道是否生效。
+- 模拟器冷启动后应用可能被回收（未播放、无长驻任务时），但卡片按钮的 message 动作仍可独立触发
+  FormExtensionAbility；这可以区分按钮通道与主进程状态。
+- 模拟器启动、沙盒权限与设备连接见 `music-app-device-debug` 与用户级 `harmony-device-debug`；
+  卡片视觉与交互设计以当前 Figma 稿和 `music_app/docs/ui-conventions.md` 为准。
 
 ## 趣味特性（麦克风律动 / 2x4 卡片 / 分享卡片图）
 
@@ -101,8 +90,6 @@ FormComponent 节点树仍在（`uitest dumpLayout` 能看到完整的标题/按
   `.id('share_card')` → `componentSnapshot.get` 截图 → SaveButton 安全控件
   onClick 内（临时授权，免申请受限的 WRITE_IMAGEVIDEO）→
   photoAccessHelper.createAsset + image ImagePacker.packToFile 写入相册。
-  分享图标可选 `sys.symbol.share`（SDK 资源表 id_defined.json 已注册该 symbol）；当前实现
-  选用 `sys.symbol.arrow_up_and_rectangle_on_rectangle`（视觉/风格选择），运行期渲染效果需真机/模拟器验证。
 - @Trace 跨单例镜像仍走 stateListener 管道：AppStore 设置项变更后调
   `player.notifyPrefs()`（public 转发私有 notifyState('prefs')），各页面
   在既有订阅回调里刷新 @Local 镜像（如 micOn）。
