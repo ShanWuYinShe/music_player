@@ -40,7 +40,6 @@ description: music_app 平台架构与 UI 规范：AVPlayer 状态机、AVSessio
 ## UI 与主题（细则见 references/ui-conventions.md）
 
 - 字号适配基准 = app 自身宽高的设计定稿，不跟随系统字体缩放（既定口径）：全部 Text 用固定 vp 字号（如歌名 17vp），`app.json5` **不配置** `fontSizeScale`（不配置即不跟随；SDK 该配置在 app configuration 块，`followSystem`/数字倍率两种形态）。实测依据：模拟器系统字体调「超大」档后应用字号零变化，布局稳定。禁止为无障碍跟随而全局接 fontScale——真机 @Trace 不驱动属性插值，响应式字号刷新需每组件 @Local 镜像，成本与版式风险都不可接受；无障碍保障改由触控热区 ≥40vp、constraintSize 适配、显示大小缩放承担。
-- 通用 UI 约束（触控热区 ≥40vp、纯图标可点元素必须 `accessibilityText` 且动态状态文案随状态变化、固定高度容器改 `constraintSize({ minHeight })`、原生菜单优先且不要自绘、文本与开关必须显式指定前景/选中色）见用户级 skill `mobile-ui-conventions`，本文件不复述。
 - 本项目 UI 细则按主题见 references/ui-conventions.md：首页与一级签、列表行、迷你条、手势分类器、搜索、主题 token 与 window chrome、原生菜单/bindSheet/TextInput/Toggle 约定。
 
 ## 在线源与缓存（细则见 references/online-source.md）
