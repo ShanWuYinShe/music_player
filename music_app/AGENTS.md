@@ -48,7 +48,7 @@
 |---|---|
 | `music-app-platform` | 平台基线、媒体内核、V2 运行时红线、在线源与缓存；UI 实现事实见 `music_app/docs/ui-conventions.md` |
 | `music-app-device-debug` | 设备选择（真机优先）、签名安装与调试、hdc 流程、界面没更新的排查 |
-| `music-app-service-card` | 服务卡片相关约定 |
+| `music-app-service-card` | 服务卡片架构、推送与运行机制 |
 | `music-app-shader-pipeline` | 播放页 shader 管线：GLSL 规范、场景注册、性能架构、帧驱动与真机踩坑 |
 | `music-server-library` | 服务端本地曲库、文件名解析与 id 空间 |
 
