@@ -1,6 +1,6 @@
 # music_app UI 细则
 
-> 本文是 skill `music-app-platform-ui` 的细节补充。平台基线、媒体内核、V2 渲染红线、播放页舞台双态在 SKILL.md；本文按 UI 主题组织项目特有约定。
+> 本文记录 music_app 的 UI 实现事实，设计稿与视觉决策以当前 Figma 为准。平台基线、媒体内核与运行时红线见 skill `music-app-platform`。
 
 ## 首页、一级签与搜索
 

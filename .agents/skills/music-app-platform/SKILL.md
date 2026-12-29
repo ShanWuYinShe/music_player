@@ -1,9 +1,9 @@
 ---
-name: music-app-platform-ui
-description: music_app 平台架构与 UI 规范：AVPlayer 状态机、AVSession 元数据规则、API 24 移除项与导入坑、V2 状态管理红线与真机渲染大坑、本项目 UI 细则、播放页舞台双态与手势、在线源 SWR 缓存、双主题与原生菜单约定。触发：改 music_app 的 ArkTS 页面或组件；动播放内核/媒体会话；改主题与颜色资源；改播放页手势或舞台；改在线源与缓存；排查真机渲染不更新/白屏。
+name: music-app-platform
+description: music_app 平台架构与运行时红线：AVPlayer 状态机、AVSession 元数据、API 24 移除项与导入坑、V2 状态管理、真机渲染大坑、在线源与 SWR 缓存。触发：改播放内核、媒体会话、在线源、状态管理或排查真机渲染不更新/白屏。
 ---
 
-# music_app 平台架构与 UI 规范
+# music_app 平台架构与运行时
 
 ## 平台基线
 
@@ -30,17 +30,9 @@ description: music_app 平台架构与 UI 规范：AVPlayer 状态机、AVSessio
 - 状态管理统一 V2 体系：`@ObservedV2`/`@Trace`（PlayerController）+ `@ComponentV2`/`@Param`/`@Local`；modelVersion 6.0.2 起 V2 组件**普通成员禁止父组件初始化**（回调用 `@Event`、入参用 `@Param`）；对象字面量必须对应 interface/class，回调集合用具名类实现；`@Trace` 数组元素字段变化不触发 UI，需整体替换数组引用。
 - **真机 V2 渲染依赖大坑（Mate 60 Pro/API24 实测）**：全局单例 `appStore.player`（@ObservedV2）的 @Trace/@Computed 对 **if 分支条件与属性插值（fontColor/visibility 等）均不触发 UI 更新**，仅 Text 内容插值存活——表现为切歌后 mini bar 不出现、当前行高亮/EQ 不刷新、播放页歌名不跟随。**对策（现行架构）**：PlayerController 提供 `addStateListener/removeStateListener` 多播订阅（切歌/启停时 `notifyState()`），页面在 aboutToAppear 订阅并维护 **@Local 镜像**（Index 的 `mini: MiniInfo`、PlayerPage 的 `song`/`isPlaying`）驱动渲染；列表当前行高亮靠回调里 `songSource.reload` 强制重建 LazyForEach 项。**不要**在渲染层直接依赖 player 的响应式状态（进度时间等 Text 插值除外）。
 
-## 播放页舞台双态与手势
+## 设计实现
 
-- 播放页舞台双态**互斥**：封面模式（默认）以模糊放大的封面做氛围背景、`VisualizerView` 的 `active=false` 停帧 + visibility 隐藏（XComponent 不卸载，避免 EGL 重建黑屏坑），可视化模式才全屏渲染——两种模式互斥，禁止叠加渲染。
-- 播放页手势对齐 Poweramp 官方 Player UI：封面与可视化区**左右滑动切歌**（封面是三格纸带 [上一首|当前|下一首]：邻居格常驻挂载（解码预热，拖动零首帧卡顿）、格间 24vp 空隙、窗口 clip 裁剪、整条只有 stripX 一次平移——成熟播放器 pager 模型；成歌松手**一次性完成「三格内容旋转一格（目标曲进中格）+ 位移反向补偿一格」**（同一帧互抵，屏幕像素一动不动），此后中格恒为目标曲——**落定不再有任何换内容动作**（落定后若再把中格从旧曲换成目标曲，就会出现「滑动完成瞬间文字闪一下」）；吸附动画由 **onFinish** 驱动收敛，严禁按固定时长掐断弹簧（剩余路程瞬移肉眼可见）；未达阈值/曲目未变弹簧回中；空侧 rubber-band 阻尼封顶拖不动（表达「这边没有了」）；成歌判定在子组件——超 60vp 或 120ms 窗口甩速 ≥1vp/ms（≥20vp 快 flick），父组件只按方向切歌不再按阈值拦（甩动位移可不足阈值）；上一首格含 5 秒回曲首规则——超 5 秒右滑空侧）。
-- 舞台点击对称切换：**点按大封面切入可视化舞台、可视化舞台点画面回封面**（返回曲库只走左上箭头/系统侧滑——内容区点击不做导航：tap-on-cover 跳库会让轻扫切歌未达阈值时被判成点击而误退回首页，因此不采用）。
-- **XComponent(SURFACE) 原生表面区域收不到点击也不收手势**（挂在 XComponent、其父容器、透明点击层、TapGesture 全都无效，真机实测）：可视化舞台的**点击回封面与左右滑动切歌都必须绑在前景内容层的舞台交互层上**（交互层用 `layoutWeight(1)` 透明 Column 而非 Blank——Blank 对 PanGesture 命中不如实体容器可靠）。滑动与点击同层时必须自己区分：PanGesture 记录本次是否达阈值滑过（`vizSwipeMoved`），滑过则吞掉同一笔触尾随的 onClick，否则一滑就误判成点击跳回封面。切可视化风格走顶栏魔法棒菜单。
-
-## UI 与主题（细则见 references/ui-conventions.md）
-
-- 字号适配基准 = app 自身宽高的设计定稿，不跟随系统字体缩放（既定口径）：全部 Text 用固定 vp 字号（如歌名 17vp），`app.json5` **不配置** `fontSizeScale`（不配置即不跟随；SDK 该配置在 app configuration 块，`followSystem`/数字倍率两种形态）。实测依据：模拟器系统字体调「超大」档后应用字号零变化，布局稳定。禁止为无障碍跟随而全局接 fontScale——真机 @Trace 不驱动属性插值，响应式字号刷新需每组件 @Local 镜像，成本与版式风险都不可接受；无障碍保障改由触控热区 ≥40vp、constraintSize 适配、显示大小缩放承担。
-- 本项目 UI 细则按主题见 references/ui-conventions.md：首页与一级签、列表行、迷你条、手势分类器、搜索、主题 token 与 window chrome、原生菜单/bindSheet/TextInput/Toggle 约定。
+播放页、手势、视觉和主题约定不放在 skill；设计事实以当前 Figma 稿为准，项目实现细则见 `music_app/docs/ui-conventions.md`。
 
 ## 在线源与缓存（细则见 references/online-source.md）
 

@@ -14,11 +14,11 @@
 - 状态管理统一 V2 体系（@ObservedV2/@Trace + @ComponentV2/@Param/@Local）。
 - **真机渲染红线**：全局单例的 @Trace 对 if 分支条件与属性插值不触发 UI 更新，
   渲染层必须走 `addStateListener/removeStateListener` 多播订阅 + @Local 镜像。
-- 播放页舞台双态互斥（封面模式 / 可视化模式），禁止叠加渲染或同时启用。
+- 播放页舞台双态互斥属于运行约束，禁止同时启用两套渲染。
 - 在线源 OnlineSource 走 SWR 缓存（默认视图持久化到 filesDir）。
 - 收藏/最近播放跨源融合：在线歌元数据注册表（`OnlineSongStore`，filesDir/online_songs.json）持久化，首页一级签「曲库/喜欢/最近/在线」中喜欢/最近为跨源混排视图，收藏的在线歌钉住整曲缓存不被 LRU 淘汰。
 
-> 以上每条的完整原因、陷阱与其余细则见 skill `music-app-platform-ui`。
+> 以上平台架构的完整原因与陷阱见 skill `music-app-platform`；UI 实现事实见 `music_app/docs/ui-conventions.md`，设计以当前 Figma 稿为准。
 
 ## 本地命令
 
@@ -46,7 +46,7 @@
 
 | skill | 管什么 |
 |---|---|
-| `music-app-platform-ui` | 平台基线、媒体内核、V2 渲染红线、播放页舞台双态；在线源与 UI 约定细节见其 `references/` |
+| `music-app-platform` | 平台基线、媒体内核、V2 运行时红线、在线源与缓存；UI 实现事实见 `music_app/docs/ui-conventions.md` |
 | `music-app-device-debug` | 设备选择（真机优先）、签名安装与调试、hdc 流程、界面没更新的排查 |
 | `music-app-service-card` | 服务卡片相关约定 |
 | `music-app-shader-pipeline` | 播放页 shader 管线：GLSL 规范、场景注册、性能架构、帧驱动与真机踩坑 |
